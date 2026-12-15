@@ -1,3 +1,7 @@
+# PAMmisc 1.14.3
+
+* Updating `addPgEvent` to work with new PG v 2.03 click table updates
+
 # PAMmisc 1.14.2
 
 * Swapping `RcppRoll` dependency for `data.table`

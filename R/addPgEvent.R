@@ -47,12 +47,21 @@ addPgEvent <- function(db, UIDs=NULL, binary, eventType, comment = NA,
     con <- dbConnect(db, drv = SQLite())
     on.exit(dbDisconnect(con))
     tableList <- dbListTables(con)
+    is203 <- FALSE
     switch(type,
            'click' = {
                getName <- grep('OfflineClicks', tableList, value=TRUE)[1]
                tableName <- gsub('_OfflineClicks', '', getName)
-               clickTableName <- paste0(tableName, '_OfflineClicks')
-               eventTableName <- paste0(tableName, '_OfflineEvents')
+               # v 2.03 change
+               if(is.na(tableName)) {
+                   getName <- grep('Click.*_OfflineEvents$', tableList, value=TRUE)[1]
+                   eventTableName <- getName
+                   clickTableName <- paste0(eventTableName, '_Children')
+                   is203 <- TRUE
+               } else { # prev versions
+                   clickTableName <- paste0(tableName, '_OfflineClicks')
+                   eventTableName <- paste0(tableName, '_OfflineEvents')
+               }
                commentCol <- 'comment'
                lookupTopic <- 'OfflineRCEvents'
                endTimeCol <- 'EventEnd'
@@ -145,7 +154,7 @@ addPgEvent <- function(db, UIDs=NULL, binary, eventType, comment = NA,
             clickAppend$UID <- binDf$UID
             clickAppend$parentID <- evId
             clickAppend$parentUID <- evUID
-            if(type == 'click') {
+            if(type == 'click' && isFALSE(is203)) {
                 clickAppend$EventId <- evId
                 clickAppend$ClickNo <- binDf$UID - floor(binDf$UID / 1e5) * 1e5 - 1 # java index start at 0
             }
